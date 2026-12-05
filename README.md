@@ -1,2 +1,6 @@
-# parser-demo
-Парсер каталога товаров на Python: requests + BeautifulSoup → Excel
+## О проекте
+
+Это мой первый Git-репозиторий и учебный парсер на Python.
+
+**Статус:** в разработке.
+**Автор:** NakamaLuro
