@@ -6,7 +6,7 @@ from selenium.webdriver.support import expected_conditions as EC
 from bs4 import BeautifulSoup
 from openpyxl import Workbook
 
-BASE_URL = "https://quotes.toscrape.com/"
+BASE_URL = "https://quotes.toscrape.com/js/"
 OUTPUT_FILE = "quotes_selenium_click.xlsx"
 
 # Настраиваем браузер
