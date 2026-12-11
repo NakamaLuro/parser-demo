@@ -1,3 +1,4 @@
+from openpyxl.styles import Font
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
@@ -6,12 +7,11 @@ from bs4 import BeautifulSoup
 from openpyxl import Workbook
 
 BASE_URL = "https://quotes.toscrape.com/"
-OUTPUT_FILE = "quotes_selenium.xlsx"
-MAX_PAGES = 3
+OUTPUT_FILE = "quotes_selenium_click.xlsx"
 
 # Настраиваем браузер
 options = webdriver.ChromeOptions()
-options.add_argument("--headless")  # браузер работает в фоне; удали строку, если хочешь видеть окно
+# options.add_argument("--headless")  # раскомментируй, чтобы скрыть окно браузера
 options.add_argument("--no-sandbox")
 options.add_argument("--disable-dev-shm-usage")
 
@@ -22,16 +22,12 @@ wait = WebDriverWait(driver, 10)
 all_quotes = []
 
 try:
-    for page in range(1, MAX_PAGES + 1):
-        url = f"{BASE_URL}page/{page}/"
-        print(f"Обрабатываем страницу: {url}")
+    driver.get(BASE_URL)
 
-        driver.get(url)
-
-        # Ждём, пока на странице появится хотя бы один блок цитаты
+    while True:
+        # Ждём, пока на текущей странице появятся цитаты
         wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, "div.quote")))
 
-        # Браузер уже отрисовал страницу — забираем готовый HTML
         soup = BeautifulSoup(driver.page_source, "html.parser")
 
         for q in soup.find_all("div", class_="quote"):
@@ -52,6 +48,15 @@ try:
                 "tags": ", ".join(tags)
             })
 
+        # Ищем кнопку "Next"
+        try:
+            next_button = wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR, "li.next > a")))
+            print("Найдена кнопка 'Next'. Кликаем...")
+            next_button.click()
+        except Exception:
+            print("Кнопки 'Next' больше нет. Парсинг завершён.")
+            break
+
 finally:
     driver.quit()
     print("Браузер закрыт.")
@@ -60,7 +65,7 @@ finally:
 if all_quotes:
     wb = Workbook()
     ws = wb.active
-    ws.title = "Цитаты (Selenium)"
+    ws.title = "Цитаты (Click Next)"
 
     ws.append(["Автор", "Цитата", "Теги"])
 
@@ -68,13 +73,13 @@ if all_quotes:
         ws.append([quote["author"], quote["text"], quote["tags"]])
 
     for cell in ws[1]:
-        cell.font = cell.font.copy(bold=True)
+        cell.font = Font(bold=True)
 
     ws.column_dimensions["A"].width = 25
     ws.column_dimensions["B"].width = 80
     ws.column_dimensions["C"].width = 40
 
     wb.save(OUTPUT_FILE)
-    print(f"\nГотово! Сохранено {len(all_quotes)} цитат в файл {OUTPUT_FILE}")
+    print(f"Готово! Сохранено {len(all_quotes)} цитат в файл {OUTPUT_FILE}")
 else:
-    print("\nДанных не набралось.")
+    print("Данных не набралось.")
